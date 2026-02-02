@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VI BTECH CSE-B Timetable</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #1a1a1a;
+            min-height: 100vh;
+            padding: 20px;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            padding: 40px 0 30px 0;
+        }
+
+        .header h1 {
+            font-size: 42px;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #ffffff;
+        }
+
+        .header h2 {
+            font-size: 18px;
+            font-weight: 400;
+            opacity: 0.6;
+            color: #b0b0b0;
+            margin-bottom: 20px;
+        }
+
+        .header .meta {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            font-size: 14px;
+            color: #b0b0b0;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #333;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .meta-label {
+            opacity: 0.6;
+        }
+
+        .meta-value {
+            color: #ffffff;
+            border-bottom: 2px dotted #666;
+            padding-bottom: 2px;
+        }
+
+        .day-selector {
+            display: flex;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 30px 0 20px 0;
+        }
+
+        .day-btn {
+            padding: 10px 20px;
+            border: 1px solid #444;
+            background: transparent;
+            color: #b0b0b0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .day-btn:hover {
+            background: #2a2a2a;
+            border-color: #555;
+            color: #ffffff;
+        }
+
+        .day-btn.active {
+            background: #2a2a2a;
+            color: #ffffff;
+            border-color: #666;
+        }
+
+        .current-day {
+            padding: 20px 0;
+            font-size: 16px;
+            font-weight: 400;
+            color: #b0b0b0;
+        }
+
+        .timetable {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            padding: 20px 0;
+        }
+
+        .time-slot {
+            background: #252525;
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .time-slot:hover {
+            background: #2a2a2a;
+            border-color: #333;
+        }
+
+        .slot-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #333;
+        }
+
+        .slot-icon {
+            font-size: 20px;
+            opacity: 0.8;
+        }
+
+        .slot-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: #ffffff;
+        }
+
+        .slot-time {
+            font-size: 13px;
+            color: #888;
+            margin-left: auto;
+        }
+
+        .slot-content {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .course-item {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .course-code {
+            font-weight: 500;
+            color: #e0e0e0;
+            font-size: 15px;
+        }
+
+        .course-name {
+            color: #999;
+            font-size: 14px;
+            grid-column: 1 / -1;
+        }
+
+        .course-faculty {
+            color: #777;
+            font-size: 13px;
+            grid-column: 1 / -1;
+        }
+
+        .course-room {
+            color: #666;
+            font-size: 13px;
+            font-style: italic;
+        }
+
+        .lab-slot {
+            border-left: 3px solid #666;
+        }
+
+        .break-slot {
+            background: #2d2520;
+            border-left: 3px solid #d4a574;
+        }
+
+        .break-slot:hover {
+            background: #332a23;
+        }
+
+        .break-slot .course-code {
+            color: #d4a574;
+        }
+
+        .no-class {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+            font-size: 16px;
+            grid-column: 1 / -1;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 0;
+            margin-top: 20px;
+            border-top: 1px solid #333;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            width: 40px;
+            height: 40px;
+            border: 1px solid #444;
+            background: transparent;
+            color: #b0b0b0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: #2a2a2a;
+            border-color: #555;
+            color: #ffffff;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .timetable {
+                grid-template-columns: 1fr;
+            }
+
+            .day-selector {
+                gap: 8px;
+            }
+
+            .day-btn {
+                padding: 8px 16px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>VI BTECH [CSE] - B Timetable</h1>
+            <h2>School of Computer Engineering, MIT Manipal</h2>
+            <div class="meta">
+                <div class="meta-item">
+                    <span class="meta-label">Year:</span>
+                    <span class="meta-value">AY 2025-26</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Semester:</span>
+                    <span class="meta-value">VI</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Room:</span>
+                    <span class="meta-value">AB5-210</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Day:</span>
+                    <span class="meta-value" id="currentDayMeta"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="day-selector">
+            <button class="day-btn" onclick="showDay('MON', this)">Monday</button>
+            <button class="day-btn" onclick="showDay('TUE', this)">Tuesday</button>
+            <button class="day-btn" onclick="showDay('WED', this)">Wednesday</button>
+            <button class="day-btn" onclick="showDay('THU', this)">Thursday</button>
+            <button class="day-btn" onclick="showDay('FRI', this)">Friday</button>
+            <button class="day-btn" onclick="showDay('SAT', this)">Saturday</button>
+        </div>
+
+        <div class="timetable" id="timetable"></div>
+
+        <div class="footer">
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick="previousDay()">‹</button>
+                <button class="nav-btn" onclick="nextDay()">›</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const timetableData = {
+            MON: [
+                { time: '8:00 AM - 9:00 AM', code: 'AI', name: 'Artificial Intelligence', faculty: 'Dr Rajesh Mahadev [B1], Dr Kamaraj [B2]', room: '[AB5-212], [AB5-311]' },
+                { time: '9:00 AM - 10:00 AM', code: 'PCAP', name: 'Parallel Computer Architecture and Programming', faculty: 'Dr Jyothi Upadhya K' },
+                { time: '10:00 AM - 10:30 AM', code: 'BREAK', name: 'Break', faculty: '', isBreak: true },
+                { time: '10:30 AM - 11:30 AM', code: 'CD', name: 'Compiler Design', faculty: 'Dr. Raghu T V' },
+                { time: '11:30 AM - 12:30 PM', code: 'FS', name: 'Film Studies', faculty: '' },
+                { time: '12:30 PM - 2:00 PM', code: 'BREAK', name: 'Lunch Break', faculty: '', isBreak: true },
+                { time: '2:00 PM - 4:30 PM', code: 'CDL', name: 'Compiler Design Lab', faculty: 'Dr. Raghu T V, Ms Priya Kamath B', isLab: true, room: '6CSE-B1(CL-15)' }
+            ],
+            TUE: [
+                { time: '1:00 PM - 2:00 PM', code: 'ML', name: 'Machine Learning', faculty: 'Dr. Poornalatha [B1], Dr. Rani Oomman Panicker [B2]', room: '[AB5-212], [AB5-311]' },
+                { time: '2:00 PM - 3:00 PM', code: 'CD', name: 'Compiler Design', faculty: 'Dr. Raghu T V' }
+            ],
+            WED: [
+                { time: '8:00 AM - 9:00 AM', code: 'ML', name: 'Machine Learning', faculty: 'Dr. Poornalatha [B1], Dr. Rani Oomman Panicker [B2]', room: '[AB5-212], [AB5-311]' },
+                { time: '9:00 AM - 10:00 AM', code: 'EEFM', name: 'Engineering Economics and Financial Management', faculty: 'Prof. Ramnath Shenoy' },
+                { time: '10:00 AM - 10:30 AM', code: 'BREAK', name: 'Break', faculty: '', isBreak: true },
+                { time: '10:30 AM - 11:30 AM', code: 'AI', name: 'Artificial Intelligence', faculty: 'Dr Rajesh Mahadev [B1], Dr Kamaraj [B2]', room: '[AB5-212], [AB5-311]' },
+                { time: '11:30 AM - 12:30 PM', code: 'PCAP', name: 'Parallel Computer Architecture and Programming', faculty: 'Dr Jyothi Upadhya K' }
+            ],
+            THU: [
+                { time: '1:00 PM - 2:00 PM', code: 'CD', name: 'Compiler Design', faculty: 'Dr. Raghu T V' },
+                { time: '2:00 PM - 3:00 PM', code: 'FS', name: 'Film Studies', faculty: '' }
+            ],
+            FRI: [
+                { time: '9:00 AM - 10:00 AM', code: 'FS', name: 'Film Studies', faculty: '' },
+                { time: '10:00 AM - 10:30 AM', code: 'BREAK', name: 'Break', faculty: '', isBreak: true },
+                { time: '10:30 AM - 11:30 AM', code: 'ML', name: 'Machine Learning', faculty: 'Dr. Poornalatha [B1], Dr. Rani Oomman Panicker [B2]', room: '[AB5-212], [AB5-311]' },
+                { time: '11:30 AM - 12:30 PM', code: 'EEFM', name: 'Engineering Economics and Financial Management', faculty: 'Prof. Ramnath Shenoy' },
+                { time: '12:30 PM - 2:00 PM', code: 'BREAK', name: 'Lunch Break', faculty: '', isBreak: true },
+                { time: '2:00 PM - 5:00 PM', code: 'WPL', name: 'Web Programming Lab', faculty: 'Dr. Manjunath K N, Mr. Karanth Shyam Subraya [B1], Dr Raviraja Holla M [B2]', isLab: true, room: '6 CSE-B1 (CL-2)' }
+            ],
+            SAT: [
+                { time: '9:00 AM - 11:30 AM', code: 'PPL', name: 'Parallel Programming Lab', faculty: 'Dr Jyothi Upadhya K, Dr Sandhya Parasnath Dubey', isLab: true, room: '6CSE B1(CL14)' },
+                { time: '11:30 AM - 1:00 PM', code: 'BREAK', name: 'Lunch Break', faculty: '', isBreak: true },
+                { time: '1:00 PM - 2:00 PM', code: 'AI', name: 'Artificial Intelligence', faculty: 'Dr Rajesh Mahadev [B1], Dr Kamaraj [B2]', room: '[AB5-212], [AB5-311]' },
+                { time: '2:00 PM - 3:00 PM', code: 'PCAP', name: 'Parallel Computer Architecture and Programming', faculty: 'Dr Jyothi Upadhya K' },
+                { time: '3:00 PM - 3:30 PM', code: 'BREAK', name: 'Break', faculty: '', isBreak: true },
+                { time: '3:30 PM - 4:30 PM', code: 'EEFM', name: 'Engineering Economics and Financial Management', faculty: 'Prof. Ramnath Shenoy' }
+            ]
+        };
+
+        const courseDetails = {
+            'EEFM': { fullName: 'Engineering Economics and Financial Management', code: 'HUM 3022' },
+            'PCAP': { fullName: 'Parallel Computer Architecture and Programming', code: 'CSE 3221' },
+            'CD': { fullName: 'Compiler Design', code: 'CSE 3222' },
+            'AI': { fullName: 'Artificial Intelligence', code: 'CSE 4405' },
+            'ML': { fullName: 'Machine Learning', code: 'CSE 4408' },
+            'FS': { fullName: 'Film Studies', code: 'HUM 4322' },
+            'PPL': { fullName: 'Parallel Programming Lab', code: 'CSE 3241' },
+            'CDL': { fullName: 'Compiler Design Lab', code: 'CSE 3242' },
+            'WPL': { fullName: 'Web Programming Lab', code: 'CSE 3243' },
+            'BREAK': { fullName: 'Break Time', code: '' }
+        };
+
+        const dayOrder = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+        let currentDayIndex = 0;
+
+        function getCurrentDay() {
+            const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+            const today = new Date().getDay();
+            return days[today];
+        }
+
+        function getTimeIcon(timeStr) {
+            const hour = parseInt(timeStr.split(':')[0]);
+            if (hour < 10) return '☕';
+            if (hour < 14) return '🍽️';
+            return '📚';
+        }
+
+        function showDay(day, clickedButton) {
+            const dayNames = {
+                'MON': 'Monday',
+                'TUE': 'Tuesday',
+                'WED': 'Wednesday',
+                'THU': 'Thursday',
+                'FRI': 'Friday',
+                'SAT': 'Saturday'
+            };
+
+            document.getElementById('currentDayMeta').textContent = dayNames[day] + ' • ' + new Date().toLocaleDateString('en-IN', { month: 'long', day: 'numeric', year: 'numeric' });
+            
+            // Update active button
+            document.querySelectorAll('.day-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            if (clickedButton) {
+                clickedButton.classList.add('active');
+            }
+
+            // Update current day index
+            currentDayIndex = dayOrder.indexOf(day);
+
+            const timetableDiv = document.getElementById('timetable');
+            const schedule = timetableData[day];
+
+            if (!schedule || schedule.length === 0) {
+                timetableDiv.innerHTML = '<div class="no-class">No classes scheduled for this day</div>';
+                return;
+            }
+
+            let html = '';
+            schedule.forEach(slot => {
+                const details = courseDetails[slot.code] || { fullName: slot.name, code: '' };
+                const labClass = slot.isLab ? 'lab-slot' : '';
+                const breakClass = slot.isBreak ? 'break-slot' : '';
+                const icon = slot.isBreak ? '☕' : getTimeIcon(slot.time);
+                
+                html += `
+                    <div class="time-slot ${labClass} ${breakClass}">
+                        <div class="slot-header">
+                            <span class="slot-icon">${icon}</span>
+                            <span class="slot-title">${slot.isBreak ? 'Break' : slot.code}</span>
+                            <span class="slot-time">${slot.time} IST</span>
+                        </div>
+                        <div class="slot-content">
+                            <div class="course-item">
+                                ${!slot.isBreak ? `<div class="course-code">${details.code}</div>` : ''}
+                                <div class="course-name">${details.fullName}</div>
+                                ${slot.faculty && !slot.isBreak ? `<div class="course-faculty">${slot.faculty}</div>` : ''}
+                                ${slot.room && !slot.isBreak ? `<div class="course-room">Room: ${slot.room}</div>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            timetableDiv.innerHTML = html;
+        }
+
+        function previousDay() {
+            currentDayIndex = (currentDayIndex - 1 + dayOrder.length) % dayOrder.length;
+            const day = dayOrder[currentDayIndex];
+            const buttons = document.querySelectorAll('.day-btn');
+            showDay(day, buttons[currentDayIndex]);
+        }
+
+        function nextDay() {
+            currentDayIndex = (currentDayIndex + 1) % dayOrder.length;
+            const day = dayOrder[currentDayIndex];
+            const buttons = document.querySelectorAll('.day-btn');
+            showDay(day, buttons[currentDayIndex]);
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            const today = getCurrentDay();
+            
+            // If it's Sunday, default to Monday
+            const displayDay = today === 'SUN' ? 'MON' : today;
+            currentDayIndex = dayOrder.indexOf(displayDay);
+            
+            // Find and activate the correct button
+            const buttons = document.querySelectorAll('.day-btn');
+            buttons.forEach((btn, index) => {
+                if (btn.textContent.toUpperCase().startsWith(displayDay.substring(0, 3))) {
+                    btn.classList.add('active');
+                    showDay(displayDay, btn);
+                }
+            });
+        };
+    </script>
+</body>
+</html>
